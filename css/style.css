@@ -168,6 +168,9 @@ body {
 .nav-links {
   display: flex;
   gap: 4px;
+  min-width: 0;
+  flex: 0 1 auto;
+  margin-left: auto;
 }
 
 .nav-link {
@@ -191,6 +194,8 @@ body {
 }
 
 .theme-toggle {
+  margin-left: 8px;
+  flex-shrink: 0;
   width: 30px;
   height: 30px;
   border-radius: 9999px;
@@ -552,6 +557,21 @@ header {
 
 /* ─── Responsive ────────────────────────────────────────────────────── */
 @media (max-width: 600px) {
+  .top-nav {
+    padding: 0 16px;
+    gap: 8px;
+  }
+
+  .nav-links {
+    overflow-x: auto;
+    scrollbar-width: none;
+    flex-wrap: nowrap;
+  }
+
+  .nav-links::-webkit-scrollbar {
+    display: none;
+  }
+
   .nav-site-name {
     display: none;
   }
