@@ -203,14 +203,18 @@ function zoomTo(z) {
 
 mapSvg.addEventListener('pointerdown', e => {
   dragState = { x: e.clientX, y: e.clientY, moved: false };
-  try { mapSvg.setPointerCapture(e.pointerId); } catch (err) { }
 });
 
 mapSvg.addEventListener('pointermove', e => {
-  if (!dragState) return;
+  if (!dragState || e.buttons !== 1) return;
   const dx = e.clientX - dragState.x;
   const dy = e.clientY - dragState.y;
-  if (!dragState.moved && Math.hypot(dx, dy) > 5) dragState.moved = true;
+  if (!dragState.moved && Math.hypot(dx, dy) > 5) {
+    dragState.moved = true;
+    // Capturar recién al confirmar arrastre: con capture desde el pointerdown,
+    // el click se retargetea al SVG y nunca llega a los paths.
+    try { mapSvg.setPointerCapture(e.pointerId); } catch (err) { }
+  }
   if (dragState.moved) {
     suppressClick = true;
     const scale = (MAP_W / zoom) / mapSvg.getBoundingClientRect().width;
