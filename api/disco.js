@@ -237,10 +237,16 @@ module.exports = async (req, res) => {
       const proto = req.headers['x-forwarded-proto'] || 'https';
       const canonicalUrl = host ? `${proto}://${host}/disco/${albumIndex}` : '';
 
+      const coverExt = (coverUrl.split('?')[0].match(/\.(png|webp|gif)$/i) || [])[1];
+      const coverMime = coverExt ? `image/${coverExt}` : 'image/jpeg';
+
       const ogMetaTags = `
   <title>${pageTitle}</title>
+  <meta name="description" content="${escapeHtml(description)}">
+  ${canonicalUrl ? `<link rel="canonical" href="${escapeHtml(canonicalUrl)}">` : ''}
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Archivo del Rap Argentino">
+  <meta property="og:locale" content="es_AR">
   <meta property="fb:app_id" content="966242223397117">
   <meta property="og:title" content="${escapeHtml(album)} - ${escapeHtml(artist)}">
   <meta property="og:description" content="${escapeHtml(description)}">
@@ -249,7 +255,7 @@ module.exports = async (req, res) => {
   ${coverUrl ? `<meta property="og:image:secure_url" content="${escapeHtml(coverUrl)}">` : ''}
   ${coverUrl && coverWidth ? `<meta property="og:image:width" content="${coverWidth}">` : ''}
   ${coverUrl && coverHeight ? `<meta property="og:image:height" content="${coverHeight}">` : ''}
-  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:type" content="${coverMime}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="${escapeHtml(album)} - ${escapeHtml(artist)}">
   <meta name="twitter:description" content="${escapeHtml(description)}">

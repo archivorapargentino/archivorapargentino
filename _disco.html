@@ -68,8 +68,20 @@
 
       <div>
         <header class="album-header">
-          <h1 id="albumTitle">-</h1>
-          <div class="artist-line" id="artistName">-</div>
+          <div class="album-header-text">
+            <h1 id="albumTitle">-</h1>
+            <div class="artist-line" id="artistName">-</div>
+          </div>
+          <div class="share-wrap">
+            <button id="btnShare" class="btn-share btn-secondary" type="button">Compartir ↗</button>
+            <div id="shareMenu" class="share-menu" hidden>
+              <a id="shareWa" href="#" target="_blank" rel="noopener noreferrer" class="share-item">WhatsApp</a>
+              <a id="shareX" href="#" target="_blank" rel="noopener noreferrer" class="share-item">X</a>
+              <a id="shareFb" href="#" target="_blank" rel="noopener noreferrer" class="share-item">Facebook</a>
+              <a id="shareTg" href="#" target="_blank" rel="noopener noreferrer" class="share-item">Telegram</a>
+              <button id="shareCopy" class="share-item" type="button">Copiar enlace</button>
+            </div>
+          </div>
         </header>
 
         <div class="player-container" id="playerBox"></div>
@@ -446,6 +458,38 @@
           });
           btnCompletar.href = `colaborar.html?${params.toString()}`;
         }
+
+        // Compartir: Web Share API nativo, con menú de redes como respaldo
+        const shareUrl = window.location.href;
+        const shareText = `${album} - ${artist}`;
+        const shareMenu = document.getElementById('shareMenu');
+        document.getElementById('shareWa').href = `https://wa.me/?text=${encodeURIComponent(shareText + ' ' + shareUrl)}`;
+        document.getElementById('shareX').href = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}`;
+        document.getElementById('shareFb').href = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`;
+        document.getElementById('shareTg').href = `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareText)}`;
+
+        document.getElementById('btnShare').addEventListener('click', async () => {
+          if (navigator.share) {
+            try {
+              await navigator.share({ title: shareText, url: shareUrl });
+            } catch (e) { /* usuario canceló el menú nativo */ }
+            return;
+          }
+          shareMenu.hidden = !shareMenu.hidden;
+        });
+
+        const btnCopy = document.getElementById('shareCopy');
+        btnCopy.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(shareUrl);
+            btnCopy.textContent = '¡Copiado!';
+            setTimeout(() => { btnCopy.textContent = 'Copiar enlace'; }, 1500);
+          } catch (e) { }
+        });
+
+        document.addEventListener('click', (e) => {
+          if (!e.target.closest('.share-wrap')) shareMenu.hidden = true;
+        });
 
         // Mostrar u ocultar la caja de reseña según corresponda
         const resenaBox = document.getElementById('resenaBox');

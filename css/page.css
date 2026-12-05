@@ -115,6 +115,14 @@ form {
   .form-row {
     grid-template-columns: 1fr;
   }
+
+  .album-header {
+    align-items: center;
+  }
+
+  .album-header h1 {
+    font-size: 1.5rem;
+  }
 }
 
 label {
@@ -311,7 +319,15 @@ textarea {
 }
 
 .album-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
   margin-bottom: 20px;
+}
+
+.album-header-text {
+  min-width: 0;
 }
 
 .album-header h1 {
@@ -393,6 +409,56 @@ textarea {
 .btn-secondary:hover {
   background-color: var(--border-subtle);
   border-color: var(--accent);
+  color: var(--accent);
+}
+
+.share-wrap {
+  position: relative;
+}
+
+.btn-share {
+  appearance: none;
+  font-family: inherit;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.share-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 10;
+  min-width: 190px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+}
+
+.share-menu[hidden] {
+  display: none;
+}
+
+.share-item {
+  display: block;
+  width: 100%;
+  padding: 9px 12px;
+  border: none;
+  background: none;
+  text-align: left;
+  font-size: 0.85rem;
+  font-family: inherit;
+  color: var(--text);
+  text-decoration: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.share-item:hover {
+  background-color: var(--border-subtle);
   color: var(--accent);
 }
 
