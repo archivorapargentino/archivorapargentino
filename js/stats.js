@@ -48,8 +48,7 @@ const totalLabel = document.getElementById('totalLabel');
 const provRanking = document.getElementById('provRanking');
 const otherBuckets = document.getElementById('otherBuckets');
 const yearChart = document.getElementById('yearChart');
-const mapTip = document.getElementById('mapTip');
-const mapPanel = document.querySelector('.map-panel');
+const mapHud = document.getElementById('mapHud');
 const mapSvg = document.querySelector('.map-svg');
 const zoomSlider = document.getElementById('zoomSlider');
 const zoomValue = document.getElementById('zoomValue');
@@ -65,6 +64,8 @@ let zoom = 1;
 let pan = { x: 0, y: 0 };
 let dragState = null;
 let suppressClick = false;
+let lastHovered = null;
+let selectedProv = null;
 
 function normalize(s) {
   return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
@@ -124,6 +125,14 @@ function bucketOf(count) {
   return Math.min(bucket, BUCKET_COLORS.length - 1);
 }
 
+function setHud(name, count, hint) {
+  mapHud.querySelector('strong').textContent = name;
+  mapHud.querySelector('span').textContent = `${count} discos`;
+  const small = mapHud.querySelector('small');
+  small.textContent = hint || '';
+  small.hidden = !hint;
+}
+
 function decadeClass(year) {
   if (year < 2000) return 'd-90s';
   if (year < 2010) return 'd-00s';
@@ -139,20 +148,6 @@ function catalogLink(province) {
 function setupMap() {
   paths = Array.from(document.querySelectorAll('#features path'));
 
-  // Etiquetas de provincia a partir de los círculos de posición
-  const labelGroup = document.getElementById('label_points');
-  labelGroup.querySelectorAll('circle').forEach(circle => {
-    circle.style.fill = 'none';
-    const name = circle.getAttribute('class');
-    const text = document.createElementNS(SVG_NS, 'text');
-    text.setAttribute('x', circle.getAttribute('cx'));
-    text.setAttribute('y', circle.getAttribute('cy'));
-    text.setAttribute('text-anchor', 'middle');
-    text.setAttribute('class', 'map-label');
-    text.textContent = name === 'Ciudad de Buenos Aires' ? 'CABA' : name;
-    labelGroup.appendChild(text);
-  });
-
   paths.forEach(path => {
     const name = path.getAttribute('name');
     const title = document.createElementNS(SVG_NS, 'title');
@@ -163,17 +158,20 @@ function setupMap() {
       // Guard: re-insertar un nodo bajo el cursor re-dispara mouseenter y
       // reinicia la transición CSS en loop; mover solo si no es ya el último.
       if (path.nextElementSibling) path.parentNode.appendChild(path);
+      lastHovered = name;
+      setHud(name, path.dataset.count || 0);
     });
-    path.addEventListener('mousemove', e => {
-      const rect = mapPanel.getBoundingClientRect();
-      mapTip.textContent = `${name}: ${path.dataset.count || 0} discos`;
-      mapTip.hidden = false;
-      mapTip.style.left = `${e.clientX - rect.left}px`;
-      mapTip.style.top = `${e.clientY - rect.top}px`;
-    });
-    path.addEventListener('mouseleave', () => { mapTip.hidden = true; });
-    path.addEventListener('click', () => {
+    path.addEventListener('click', e => {
       if (suppressClick) return;
+      // En touch no hay hover: primer tap selecciona (se ve en el HUD),
+      // segundo tap sobre la misma provincia navega al catálogo.
+      if (e.pointerType === 'touch' && selectedProv !== name) {
+        selectedProv = name;
+        lastHovered = name;
+        setHud(name, path.dataset.count || 0, 'tocá de nuevo para ver los discos');
+        return;
+      }
+      selectedProv = null;
       window.location.href = catalogLink(name);
     });
   });
@@ -256,13 +254,14 @@ function updateYear(selectedYear) {
     path.querySelector('title').textContent = `${name}: ${count} discos hasta ${selectedYear}`;
   });
 
+  if (lastHovered) setHud(lastHovered, counts[lastHovered] || 0);
+
   totalNumber.textContent = filtered.length;
   totalLabel.textContent = `discos hasta ${selectedYear}`;
 
   const provinces = Object.entries(counts)
-    .filter(([p]) => !SPECIAL_BUCKETS.includes(p))
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 10);
+    .filter(([p, c]) => !SPECIAL_BUCKETS.includes(p) && c > 0)
+    .sort((a, b) => b[1] - a[1]);
 
   const maxCount = provinces.length ? provinces[0][1] : 1;
   provRanking.innerHTML = provinces.map(([name, count]) => `
