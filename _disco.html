@@ -346,7 +346,7 @@
           row.title = `Reproducir tema ${index + 1}`;
           row.addEventListener('click', () => {
             if (trackVideoId) {
-              setYouTubePlayer(trackVideoId, 0, trackIds.slice(index + 1).filter(Boolean));
+              setYouTubePlayer(trackVideoId, 0, trackIds.slice(index).filter(Boolean));
             } else if (timeStr && activeYouTubeId) {
               setYouTubePlayer(activeYouTubeId, parseTimeToSeconds(timeStr));
             }

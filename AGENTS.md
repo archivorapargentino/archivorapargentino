@@ -27,6 +27,7 @@ Sheet columns (index): `0` artist - album, `1` year, `2` link, `3` manual cover,
 - Cover cache is `localStorage['hh_covers']`; append `?clearCache` to the URL to bust it. Server-side sheet cache in both functions has a 60s TTL; the CF function sets `Cache-Control: public, s-maxage=300, stale-while-revalidate=86400`.
 - Anti-bot: `robots.txt` blocks AI crawlers (GPTBot, ClaudeBot, CCBot, PerplexityBot, Bytespider, Amazonbot, Google-Extended, Applebot-Extended, meta-externalagent, cohere-ai); Cloudflare **Bot Fight Mode** (free) blocks the rest at network level. The 1M-request Vercel pause (Dec 2026) was caused by crawlers hitting every `/disco/:id`.
 - URL params drive state: `q`, `filtro`, `orden` (see `js/app.js:34`).
+- **YouTube `playlist=` quirk** (`_disco.html`): with `embed/VIDEO?playlist=A,B`, the player starts at `A` (first ID in the param), ignoring the URL-path video — despite Google's docs saying otherwise. Click-to-play queues must include the clicked video as the first element (`trackIds.slice(index)`, not `index + 1`).
 - **Dead files, don't touch:** root `app.js` (stale duplicate with an old sheet URL) and `old_version.js`. The live catalog code is `js/app.js`.
 - Manual covers referencing `/tapas/...` fall back to local `tapas/` dir; some covers are GitHub raw URLs to this repo.
 - `"ARA Archivo rap argentino"` folder = design assets (logos/fonts), not runtime code.
